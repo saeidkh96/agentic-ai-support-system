@@ -1,4 +1,7 @@
+
 # 🤖 Agentic AI Support System
+
+![CI](https://github.com/saeidkh96/agentic-ai-support-system/actions/workflows/ci.yml/badge.svg)
 
 > A production-style multi-agent customer support automation system built with LangGraph, FastAPI, Ollama, ChromaDB and Semantic Retrieval.
 
