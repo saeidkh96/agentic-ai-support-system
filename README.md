@@ -370,7 +370,7 @@ uvicorn app.api.main:app --reload
 
 # 👨‍💻 Author
 
-**Saeed Khalilian**
+**Saeid Khalilian**
 
 M.Sc. Computer Science
 
