@@ -1,0 +1,48 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: agentic-support-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agentic-support-api
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: "Agentic AI Support System"
+      APP_VERSION: "1.0.0"
+      DEBUG: "false"
+      LOG_LEVEL: "INFO"
+      API_PREFIX: "/api/v1"
+
+      OLLAMA_MODEL: "qwen2.5:7b"
+      OLLAMA_BASE_URL: "http://ollama:11434"
+
+      EMBEDDING_MODEL: "sentence-transformers/all-MiniLM-L6-v2"
+      CHROMA_PATH: "/app/data/chroma_db"
+      RETRIEVAL_TOP_K: "2"
+      RETRIEVAL_MAX_DISTANCE: "0.6"
+    volumes:
+      - chroma_data:/app/data/chroma_db
+      - app_logs:/app/logs
+
+volumes:
+  ollama_data:
+  chroma_data:
+  app_logs:
