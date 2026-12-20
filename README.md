@@ -317,22 +317,32 @@ http://localhost:8000/docs
 
 # ▶ Running
 
-Clone repository
+Use Python 3.12 and run these commands from the repository root in a virtual environment.
 
 ```bash
-git clone ...
+python -m pip install -r requirements.txt
+python -m app.rag.ingest
 ```
 
-Install
+The first import downloads the embedding model. Repeat the import after editing Markdown files in `data/knowledge_base/`. Each refresh updates the chunks before removing obsolete IDs. An empty source keeps the previous index. Run one refresh at a time.
+
+Start Ollama locally and pull the model configured in `.env`. The default setup uses the following commands.
 
 ```bash
-pip install -r requirements.txt
+ollama pull qwen2.5:7b
+python -m uvicorn app.api.main:app --reload
 ```
 
-Run
+Treat an escalated response as a request for human review, even when it contains a draft. The API sets `requires_human` to `true` for every escalation, including missing evidence and exhausted retries.
+
+### Tests
+
+Run `python -m pytest -q tests` after indexing the sample documents. The retrieval tests use the real local index. The workflow tests exercise the API and graph with deterministic model and retrieval substitutes.
+
+For a run without model downloads or a pre-existing index, use the following command.
 
 ```bash
-uvicorn app.api.main:app --reload
+python -m pytest -q tests/test_health.py tests/test_validation.py tests/test_ingest.py tests/test_workflow.py
 ```
 
 ---
