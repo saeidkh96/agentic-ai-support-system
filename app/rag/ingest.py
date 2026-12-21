@@ -88,35 +88,18 @@ def ingest_knowledge_base() -> None:
         print("No knowledge-base documents found.")
         return
 
+    chunk_ids = [chunk["id"] for chunk in chunks]
+    chunk_texts = [chunk["content"] for chunk in chunks]
+    embeddings = embed_documents(chunk_texts)
+
     collection = get_collection()
+    previous_ids = collection.get(include=[])["ids"]
+    stale_ids = sorted(set(previous_ids).difference(chunk_ids))
 
-    # Rebuild the collection content to avoid stale chunks.
-    existing_data = collection.get()
-
-    existing_ids = existing_data.get(
-        "ids",
-        [],
-    )
-
-    if existing_ids:
-        collection.delete(
-            ids=existing_ids,
-        )
-
-    chunk_texts = [
-        chunk["content"]
-        for chunk in chunks
-    ]
-
-    embeddings = embed_documents(
-        chunk_texts,
-    )
-
-    collection.add(
-        ids=[
-            chunk["id"]
-            for chunk in chunks
-        ],
+    # Keep the last working index available while preparing the replacement.
+    # A failed upsert must never trigger deletion of the previous chunks.
+    collection.upsert(
+        ids=chunk_ids,
         documents=chunk_texts,
         metadatas=[
             {
@@ -127,6 +110,9 @@ def ingest_knowledge_base() -> None:
         ],
         embeddings=embeddings,
     )
+
+    if stale_ids:
+        collection.delete(ids=stale_ids)
 
     print(
         f"Ingested {len(chunks)} chunks "

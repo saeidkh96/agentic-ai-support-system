@@ -53,6 +53,7 @@ def escalation_agent(
 
     return {
         "current_step": "escalated",
+        "requires_human": True,
         "logs": state.get("logs", [])
         + [
             reason,
